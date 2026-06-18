@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Toyota.ae — Usability Session Recorder</title>
+<style>
+:root{
+  --red:#EB0A1E;--red-dark:#B00813;--ink:#1A1A1A;--muted:#6B6B6B;
+  --line:#E2E2E2;--bg:#F6F6F7;--surface:#FFFFFF;--rail:#11161C;
+  --good:#1E8E3E;--gold:#F4B400;--chip:#F0F1F3;--blue:#1a73e8;--blue-dark:#1557b0;
+  --radius:10px;--maxw:1180px;
+  --sans:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+textarea,input,select{font-family:inherit}
+
+.topbar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.topbar-inner{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:12px;padding:11px 20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .mark{background:var(--red);color:#fff;font-weight:800;padding:4px 9px;border-radius:6px;font-size:14px}
+.brand .sub{font-weight:600;color:var(--muted);font-size:13px}
+.spacer{flex:1}
+.tpick{display:flex;align-items:center;gap:7px}
+.tpick label{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+select{font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:110px}
+.savechip{font-size:12px;color:var(--good);font-weight:600;min-width:70px;text-align:right}
+.savechip.saving{color:var(--muted)}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:#bbb}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red-dark);border-color:var(--red-dark)}
+.btn.sheets{background:#0f9d58;border-color:#0f9d58;color:#fff}
+.btn.sheets:hover{background:#0b7a44;border-color:#0b7a44}
+.btn.sheets:disabled{opacity:.55;cursor:not-allowed}
+.btn.sheets.ok{background:var(--good);border-color:var(--good)}
+.btn.sheets.err{background:#d93025;border-color:#d93025}
+.btn.ghost{background:transparent;border-color:transparent}
+
+.wrap{max-width:var(--maxw);margin:0 auto;display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 56px)}
+.rail{background:var(--rail);color:#cdd6e0;padding:14px 10px 40px}
+.rail h2{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#7c8a98;margin:8px 8px 10px}
+.rail-item{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border-radius:8px;font-size:12.5px;color:#cdd6e0;border:1px solid transparent;width:100%;text-align:left;background:transparent;line-height:1.3}
+.rail-item:hover{background:#1b232c}
+.rail-item.active{background:#fff;color:var(--ink)}
+.rail-item.active .dot{border-color:var(--ink)}
+.dot{flex:0 0 16px;width:16px;height:16px;border-radius:50%;border:2px solid #45525f;margin-top:1px;position:relative}
+.dot.partial{border-color:var(--gold)}
+.dot.done{border-color:var(--good);background:var(--good)}
+.dot.done::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.rail-num{font-size:10px;color:#7c8a98;min-width:16px;padding-top:2px;font-variant-numeric:tabular-nums}
+.rail-item.active .rail-num{color:var(--muted)}
+
+.main{padding:22px 26px 80px;background:var(--bg)}
+.crumbs{font-size:12px;color:var(--muted);margin-bottom:5px}
+.sec-title{font-size:22px;font-weight:800;margin:0 0 3px}
+.sec-meta{font-size:13px;color:var(--muted);margin-bottom:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:13px}
+.qlabel{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;border-radius:5px;padding:2px 6px;margin-right:8px;vertical-align:1px}
+.tag.open{color:var(--muted);background:var(--chip)}
+.tag.rate{color:var(--red);background:#fdecee}
+.tag.task{color:var(--good);background:#e6f4ea}
+textarea{width:100%;min-height:62px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:14px;color:var(--ink)}
+textarea:focus,input[type=text]:focus,input[type=password]:focus,select:focus{outline:2px solid #f7b9c0;outline-offset:0;border-color:var(--red)}
+.btns-row{display:flex;gap:8px;flex-wrap:wrap}
+.choice{padding:0 20px;height:40px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:14px;font-weight:700;color:var(--ink)}
+.choice:hover{border-color:var(--red)}
+.choice.sel{background:var(--red);border-color:var(--red);color:#fff}
+.choice.clear{font-weight:600;font-size:12px;color:var(--muted)}
+.scalehint{font-size:11px;color:var(--muted);margin-top:7px}
+.rate-row{display:flex;gap:8px;flex-wrap:wrap}
+.rate-btn{width:46px;height:42px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:15px;font-weight:700;color:var(--ink)}
+.rate-btn:hover{border-color:var(--red)}
+.rate-btn.sel{background:var(--red);border-color:var(--red);color:#fff}
+.navbtns{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.info-grid .full{grid-column:1/-1}
+.field label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.field input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+
+/* Modals */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:12px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:24px}
+.modal h3{margin:0 0 5px;font-size:18px}
+.modal>p{font-size:13px;color:var(--muted);margin:0 0 14px}
+.export-ta{width:100%;min-height:220px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:12px}
+.modal-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.sep{border:none;border-top:1px solid var(--line);margin:16px 0}
+
+/* Settings */
+.sfield{margin-bottom:14px}
+.sfield label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:5px}
+.sfield input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+.sfield .hint{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
+.status-pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;margin-left:8px}
+.status-pill.set{background:#e6f4ea;color:var(--good)}
+.status-pill.unset{background:#fde8e8;color:var(--red)}
+.steps{padding-left:18px;margin:10px 0 0;font-size:13px;color:var(--ink);line-height:2}
+.steps li{margin-bottom:2px}
+.code-block{background:#1e1e1e;color:#d4d4d4;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;border-radius:8px;padding:14px;margin:10px 0;overflow-x:auto;white-space:pre;line-height:1.6;max-height:280px;overflow-y:auto}
+.code-copy{font-size:12px;font-weight:600;color:var(--blue);background:none;border:none;cursor:pointer;padding:0;margin-top:4px}
+.code-copy:hover{text-decoration:underline}
+.collapse-btn{background:none;border:none;font-size:13px;font-weight:600;color:var(--blue);cursor:pointer;padding:0}
+.collapse-btn:hover{text-decoration:underline}
+.collapsible{display:none}
+.collapsible.open{display:block}
+
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.rail{order:2;border-top:1px solid #26313C}.info-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="mark">TOYOTA</span><span class="sub">Usability Recorder</span></div>
+    <div class="spacer"></div>
+    <div class="tpick"><label for="tSel">Tester</label><select id="tSel"></select></div>
+    <span id="saveChip" class="savechip">Saved ✓</span>
+    <button class="btn" id="settingsBtn">⚙ Settings</button>
+    <button class="btn" id="importBtn">Import</button>
+    <button class="btn sheets" id="sheetsBtn">📊 Save to Sheets</button>
+    <button class="btn primary" id="exportBtn">Export for report</button>
+    <input type="file" id="importFile" accept=".json" style="display:none"/>
+  </div>
+</div>
+
+<div class="wrap">
+  <nav class="rail" id="rail"><h2>Scenarios</h2><div id="railItems"></div></nav>
+  <main class="main" id="main"></main>
+</div>
+
+<!-- Export modal -->
+<div class="modal-bg" id="exportModal">
+  <div class="modal">
+    <h3>Export session data</h3>
+    <p>Copy and paste into a new Claude chat, or download a file — either gives Claude everything needed to compile the report.</p>
+    <textarea class="export-ta" id="exportTa" readonly></textarea>
+    <div class="modal-actions">
+      <button class="btn primary" id="copyBtn">Copy to clipboard</button>
+      <button class="btn" id="dlJson">Download .json</button>
+      <button class="btn" id="dlCsv">Download .csv</button>
+      <button class="btn ghost" id="closeExport">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Password modal -->
+<div class="modal-bg" id="pwModal">
+  <div class="modal" style="max-width:340px;text-align:center">
+    <div style="font-size:32px;margin-bottom:8px">🔒</div>
+    <h3 style="margin-bottom:6px">Settings</h3>
+    <p>Enter password to continue</p>
+    <input type="password" id="pwInput" placeholder="Password" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:16px;text-align:center;letter-spacing:4px;margin-bottom:6px"/>
+    <div id="pwError" style="color:var(--red);font-size:13px;min-height:20px;margin-bottom:8px"></div>
+    <div class="modal-actions" style="justify-content:center">
+      <button class="btn primary" id="pwSubmit">Unlock</button>
+      <button class="btn ghost" id="pwCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal" style="max-width:600px">
+    <h3>Settings <span class="status-pill" id="urlStatus"></span></h3>
+    <p>Connect to Google Sheets by pasting your Apps Script URL below. One-time setup, no API key needed.</p>
+    <hr class="sep"/>
+
+    <div class="sfield">
+      <label>Google Apps Script URL</label>
+      <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/…/exec"/>
+      <div class="hint">Paste the deployment URL from your Google Apps Script here. See setup instructions below.</div>
+    </div>
+
+    <hr class="sep"/>
+
+    <button class="collapse-btn" id="toggleSetup">▶ How to set up Google Apps Script (one time)</button>
+    <div class="collapsible" id="setupGuide">
+      <ol class="steps">
+        <li>Go to <strong>script.google.com</strong> and click <strong>New project</strong></li>
+        <li>Delete the default code, then paste the script below</li>
+        <li>Click <strong>Save</strong> (💾), then <strong>Deploy → New deployment</strong></li>
+        <li>Set type: <strong>Web app</strong> · Execute as: <strong>Me</strong> · Access: <strong>Anyone</strong></li>
+        <li>Click <strong>Deploy</strong>, authorise when prompted, then copy the URL</li>
+        <li>Paste the URL in the field above and click Save settings</li>
+      </ol>
+      <div style="margin-top:10px;font-size:13px;font-weight:600;color:var(--ink)">Apps Script code — copy and paste this:</div>
+      <div class="code-block" id="scriptCode">const SPREADSHEET_NAME = "Toyota.ae Usability Testing";
+const SHEET_NAME = "Session Data";
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.parameter.payload);
+    const url = writeToSheet(payload.csv);
+    return respond({ success: true, url });
+  } catch (err) {
+    return respond({ success: false, error: err.toString() });
+  }
+}
+
+function doGet() {
+  return respond({ status: "active", app: "Toyota Usability Recorder" });
+}
+
+function respond(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function writeToSheet(csv) {
+  let ss;
+  const hits = DriveApp.getFilesByName(SPREADSHEET_NAME);
+  ss = hits.hasNext()
+    ? SpreadsheetApp.open(hits.next())
+    : SpreadsheetApp.create(SPREADSHEET_NAME);
+
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
+  sheet.clearContents();
+
+  const rows = parseCSV(csv);
+  if (!rows.length) return ss.getUrl();
+
+  sheet.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
+
+  // Style header row
+  const hdr = sheet.getRange(1, 1, 1, rows[0].length);
+  hdr.setFontWeight("bold").setBackground("#EB0A1E").setFontColor("#FFFFFF");
+
+  // Shade tester info rows light blue, rating/task rows gold
+  for (let r = 2; r <= rows.length; r++) {
+    const type = rows[r - 1][2];
+    if (type === "Info") {
+      sheet.getRange(r, 1, 1, rows[0].length).setBackground("#DDEBF7");
+    } else if (type === "Rating 1-5" || type === "Task Y/N") {
+      sheet.getRange(r, 1, 1, rows[0].length).setBackground("#FFF2CC");
+    }
+  }
+
+  sheet.setFrozenRows(1);
+  sheet.autoResizeColumns(1, 3);
+  return ss.getUrl();
+}
+
+function parseCSV(csv) {
+  return csv.split("\r\n").filter(l => l.trim()).map(line => {
+    const cells = [];
+    let inQ = false, cell = "";
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') {
+        if (inQ && line[i + 1] === '"') { cell += '"'; i++; }
+        else inQ = !inQ;
+      } else if (c === "," && !inQ) {
+        cells.push(cell); cell = "";
+      } else cell += c;
+    }
+    cells.push(cell);
+    return cells;
+  });
+}</div>
+      <button class="code-copy" id="copyScript">Copy script code</button>
+    </div>
+
+    <hr class="sep"/>
+    <div class="modal-actions">
+      <button class="btn primary" id="saveSettings">Save settings</button>
+      <button class="btn ghost" id="closeSettings">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── DATA ── */
+const TESTERS=[
+  {id:"U1",label:"User 1",profile:"Asian M, 28-35, corporate professional"},
+  {id:"U2",label:"User 2",profile:"Emirati M, 25-35, SUV buyer"},
+  {id:"U3",label:"User 3",profile:"Asian M, 32-42, self-employed / SME"},
+  {id:"U4",label:"User 4",profile:"Asian M, 28-38, mid-level professional"},
+  {id:"U5",label:"User 5",profile:"Asian M, 30-40, family / commercial"},
+  {id:"U6",label:"User 6",profile:"Asian M, 25-30, first-time, mobile-first"},
+  {id:"U7",label:"User 7",profile:"Emirati M, 35-44, premium buyer"},
+  {id:"U8",label:"User 8",profile:"Asian M, 30-40, married, upgrading"},
+  {id:"U9",label:"User 9",profile:"Any nationality F, 25-40, professional"},
+  {id:"U10",label:"User 10",profile:"Any nationality M, 38-44, less digital"},
+];
+
+const SCENARIOS=[
+  {id:"s1",title:"Find a Specific Car Model from the Homepage",q:[
+    {t:"open",x:"First impression of the homepage — what stands out, and does it feel like Toyota?"},
+    {t:"open",x:"Walk me through how you'd find an SUV like the Land Cruiser. (observe path: menu / scroll / search)"},
+    {t:"open",x:"How were the models grouped (Hybrid, SUV, Sedan, Commercial), and did that grouping make sense?"},
+    {t:"open",x:"Was there a point where you felt unsure where to go next?"},
+    {t:"rate",x:"Overall, how easy was it to find the model you wanted?"},
+  ]},
+  {id:"s2",title:"Switch the Website Language to Arabic",q:[
+    {t:"open",x:"How did you find the option to switch to Arabic?"},
+    {t:"open",x:"Once in Arabic, did the layout and text direction (RTL) feel right?"},
+    {t:"open",x:"Did you notice any untranslated text or broken layout?"},
+    {t:"open",x:"Were you able to reach your desired page or section comfortably in Arabic?"},
+    {t:"rate",x:"Overall, how smooth was the Arabic / RTL experience?"},
+  ]},
+  {id:"s3",title:"Compare Two Car Models",q:[
+    {t:"open",x:"Where did you expect to find a way to compare models, and was it there?"},
+    {t:"open",x:"Did the comparison make the differences clear, or leave you with questions?"},
+    {t:"open",x:"What would have made the comparison more useful?"},
+    {t:"rate",x:"Overall, how easy was it to compare the two models?"},
+  ]},
+  {id:"s4",title:"Explore Model Trims and Pricing",q:[
+    {t:"open",x:"Talk me through the model page — what stands out, what's missing?"},
+    {t:"open",x:"How clearly did the page explain the differences between trims?"},
+    {t:"open",x:"Where did you find the price, and did it feel transparent?"},
+    {t:"open",x:"Were there specs or features you looked for but couldn't find?"},
+    {t:"rate",x:"Overall, how easy was it to understand trims and pricing?"},
+  ]},
+  {id:"s5",title:"Configure and Personalise a Car",q:[
+    {t:"open",x:"Walk me through building your car — did anything get in the way?"},
+    {t:"open",x:"Could you clearly see the car change as you picked options?"},
+    {t:"open",x:"Did the total price stay clear and update as you expected?"},
+    {t:"rate",x:"Overall, how easy was the configurator to use?"},
+  ]},
+  {id:"s6",title:"Calculate Installments & Explore Finance Options",q:[
+    {t:"open",x:"How did you find the finance calculator from the model page?"},
+    {t:"open",x:"In your own words, what's the difference between Hire Purchase and Lease here?"},
+    {t:"open",x:"Were the inputs (down payment, term) easy to adjust?"},
+    {t:"open",x:"Did the monthly figure feel clear and trustworthy?"},
+    {t:"rate",x:"Overall, how easy was it to work out a monthly payment?"},
+  ]},
+  {id:"s7",title:"Submit a General Enquiry for a Model",q:[
+    {t:"open",x:"How easy was it to spot the enquiry option on the model page?"},
+    {t:"open",x:"Did the form ask for a reasonable amount of information?"},
+    {t:"open",x:"If you made a mistake, did the form help you fix it?"},
+    {t:"open",x:"Was it clear what happens after you submit?"},
+    {t:"rate",x:"Overall, how easy was it to submit an enquiry?"},
+  ]},
+  {id:"s8",title:"Book a Test Drive",q:[
+    {t:"open",x:"When you started, was the right model already selected?"},
+    {t:"open",x:"How was picking a date and time?"},
+    {t:"open",x:"How did you choose a showroom — was that clear?"},
+    {t:"rate",x:"Overall, how easy was booking a test drive?"},
+  ]},
+  {id:"s9",title:"Book a Car / Register Your Interest Online",q:[
+    {t:"open",x:"How did you find the option to book or register interest?"},
+    {t:"open",x:"Was it clear how this differs from a general enquiry?"},
+    {t:"open",x:"Did the steps feel in a logical order?"},
+    {t:"open",x:"Was it clear what happens next (dealer contact, delivery, confirmation)?"},
+    {t:"open",x:"Would you trust completing this online, or prefer a dealership? Why?"},
+    {t:"rate",x:"Overall, how clear was the book / register interest process?"},
+  ]},
+  {id:"s10",title:"Find Current Offers on a Specific Model",q:[
+    {t:"open",x:"How did you find current offers — easy, or did you have to hunt?"},
+    {t:"open",x:"Could you tell the different types of offers apart?"},
+    {t:"open",x:"Did the terms feel clear and trustworthy?"},
+    {t:"open",x:"Was anything in the offer details missing or vague?"},
+    {t:"rate",x:"Overall, how easy was it to find and understand offers?"},
+  ]},
+  {id:"s11",title:"Book a Car Service Appointment",q:[
+    {t:"open",x:"How did you find where to book a service?"},
+    {t:"open",x:"Did the booking steps flow in a sensible order?"},
+    {t:"open",x:"Was anything in the form unnecessary or a barrier?"},
+    {t:"open",x:"After submitting, were you clear on what happens next?"},
+    {t:"rate",x:"Overall, how easy was it to book a service?"},
+  ]},
+  {id:"s12",title:"Find Ownership Resources (Warranty & Roadside)",q:[
+    {t:"open",x:"How did you find the owners / ownership area?"},
+    {t:"open",x:"Walk me through finding the warranty details."},
+    {t:"open",x:"Were you able to find the roadside assistance number?"},
+    {t:"open",x:"Was the information well organised and easy to read?"},
+    {t:"rate",x:"Overall, how easy was it to find ownership information?"},
+  ]},
+  {id:"s13",title:"Browse and Filter Pre-Owned Cars",q:[
+    {t:"open",x:"How did you find the pre-owned section?"},
+    {t:"open",x:"How did the filters (price, body type) work for you?"},
+    {t:"open",x:"Was the availability and condition information clear?"},
+    {t:"open",x:"Were the photos and details enough to judge a car?"},
+    {t:"rate",x:"Overall, how easy was it to find a suitable pre-owned car?"},
+  ]},
+  {id:"s14",title:"Enquire About a Pre-Owned Car",q:[
+    {t:"open",x:"Was the enquiry option easy to spot on the listing?"},
+    {t:"open",x:"Did the form already know which car you were interested in?"},
+    {t:"open",x:"Did anything slow you down in the form?"},
+    {t:"open",x:"Was it clear what happens after submitting?"},
+    {t:"rate",x:"Overall, how easy was the pre-owned enquiry?"},
+  ]},
+  {id:"s15",title:"Use the Site Search to Find Information",q:[
+    {t:"open",x:"How did you find the search?"},
+    {t:"open",x:"Were the results relevant and easy to read?"},
+    {t:"open",x:"Did it cope with typos or partial words?"},
+    {t:"open",x:"Did you find what you needed, or hit a dead end?"},
+    {t:"rate",x:"Overall, how easy was it to find information via search?"},
+  ]},
+  {id:"s16",title:"Use the Chatbot to Get Help",q:[
+    {t:"open",x:"How did you find and open the chatbot?"},
+    {t:"open",x:"Did it understand your question as you'd normally phrase it?"},
+    {t:"open",x:"Was the answer helpful and accurate?"},
+    {t:"open",x:"If it couldn't help, was it clear how to reach a person?"},
+    {t:"rate",x:"Overall, how helpful was the chatbot?"},
+  ]},
+  {id:"s17",title:"Find the Nearest Showroom",q:[
+    {t:"open",x:"How did you find the showroom locator?"},
+    {t:"open",x:"Did the map work the way you expected?"},
+    {t:"open",x:"Were the showroom details (hours, phone, services) complete?"},
+    {t:"open",x:"Could you easily tell which showroom was nearest?"},
+    {t:"rate",x:"Overall, how easy was it to find the nearest showroom?"},
+  ]},
+];
+
+const GENERAL={id:"gen",title:"General & Overall Feedback",q:[
+  {t:"rate",x:"Overall rating — MOBILE UI (look & feel)"},
+  {t:"rate",x:"Overall rating — MOBILE UX (ease of use)"},
+  {t:"rate",x:"Overall rating — WEB UI (look & feel)"},
+  {t:"rate",x:"Overall rating — WEB UX (ease of use)"},
+  {t:"open",x:"Did the overall experience feel like the premium, trusted Toyota brand you expected?"},
+  {t:"open",x:"Did you prefer using the site on web or mobile, and why?"},
+  {t:"open",x:"Any other overall comments or suggestions?"},
+]};
+
+SCENARIOS.forEach(s=>{
+  s.q.unshift({t:"yesno",x:"Was the task completed successfully?"});
+  s.q.push({t:"open",x:"Other observations or suggestions for this journey"});
+});
+
+const SECTIONS=[...SCENARIOS,GENERAL];
+const INFO_FIELDS=[
+  {k:"name",label:"Name"},{k:"age",label:"Age"},
+  {k:"nationality",label:"Nationality"},{k:"devices",label:"Device(s) tested"},
+  {k:"sessionTime",label:"Session time"},{k:"notes",label:"Session notes"},
+];
+const SCALE="1 = Very difficult / Poor   ·   3 = Neutral / OK   ·   5 = Very easy / Excellent";
+const STORE_KEY="toyota_uft_v1";
+const SETTINGS_KEY="toyota_uft_settings_v2";
+
+/* ── STATE ── */
+let state={meta:{project:"toyota.ae usability testing",scale:"1-5",version:1},testers:{}};
+let cur={tester:"U1",section:0};
+let saveTimer=null;
+let settings={scriptUrl:""};
+
+function blankTester(t){return{id:t.id,label:t.label,profile:t.profile,info:{name:"",age:"",nationality:"",devices:"",sessionTime:"",notes:""},answers:{}};}
+function ensureTester(id){if(!state.testers[id]){const t=TESTERS.find(x=>x.id===id);state.testers[id]=blankTester(t);}return state.testers[id];}
+function qid(sid,i){return sid+"_q"+i;}
+
+/* ── SETTINGS ── */
+function loadSettings(){try{const s=localStorage.getItem(SETTINGS_KEY);if(s)settings=JSON.parse(s);}catch(e){}}
+function persistSettings(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}
+function updateUrlStatus(){
+  const el=document.getElementById("urlStatus");if(!el)return;
+  if(settings.scriptUrl){el.textContent="Connected ✓";el.className="status-pill set";}
+  else{el.textContent="Not connected";el.className="status-pill unset";}
+}
+
+/* ── PERSISTENCE ── */
+function loadState(){try{const s=localStorage.getItem(STORE_KEY);if(s)state=JSON.parse(s);}catch(e){}TESTERS.forEach(t=>ensureTester(t.id));}
+function scheduleSave(){setSaveChip(true);clearTimeout(saveTimer);saveTimer=setTimeout(doSave,500);}
+function doSave(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));setSaveChip(false);}catch(e){setSaveChip(false,true);}}
+function setSaveChip(saving,fail){
+  const c=document.getElementById("saveChip");if(!c)return;
+  if(fail){c.textContent="Error";c.style.color="#B00813";c.className="savechip";return;}
+  c.style.color="";
+  saving?(c.textContent="Saving…",c.className="savechip saving"):(c.textContent="Saved ✓",c.className="savechip");
+}
+
+/* ── COMPLETION ── */
+function secStatus(sid){
+  const sec=SECTIONS.find(s=>s.id===sid);
+  const ans=state.testers[cur.tester].answers;
+  let n=0;sec.q.forEach((q,i)=>{const v=ans[qid(sid,i)];if(v!==undefined&&v!==null&&String(v).trim()!=="")n++;});
+  if(n===0)return"empty";if(n===sec.q.length)return"done";return"partial";
+}
+
+/* ── RENDER ── */
+function renderSel(){
+  const sel=document.getElementById("tSel");sel.innerHTML="";
+  TESTERS.forEach(t=>{const o=document.createElement("option");o.value=t.id;o.textContent=t.label;if(t.id===cur.tester)o.selected=true;sel.appendChild(o);});
+}
+function renderRail(){
+  const box=document.getElementById("railItems");box.innerHTML="";
+  SECTIONS.forEach((s,idx)=>{
+    const b=document.createElement("button");b.className="rail-item"+(idx===cur.section?" active":"");
+    const st=secStatus(s.id);
+    b.innerHTML=`<span class="rail-num">${s.id==="gen"?"★":(idx+1)}</span><span class="dot ${st==="done"?"done":st==="partial"?"partial":""}"></span><span>${s.title}</span>`;
+    b.onclick=()=>{cur.section=idx;render();window.scrollTo(0,0);};
+    box.appendChild(b);
+  });
+}
+function renderMain(){
+  const sec=SECTIONS[cur.section];const m=document.getElementById("main");
+  const t=state.testers[cur.tester];
+  const num=sec.id==="gen"?"Overall":`Scenario ${cur.section+1} of ${SCENARIOS.length}`;
+  let h=`<div class="crumbs">${t.label}</div><h1 class="sec-title">${sec.title}</h1><div class="sec-meta">${num} · tested on desktop &amp; mobile</div>`;
+
+  if(cur.section===0){
+    h+=`<div class="card"><div class="qlabel">Tester details</div><div class="info-grid">`;
+    INFO_FIELDS.forEach(f=>{
+      h+=`<div class="field${f.k==="notes"?" full":""}"><label>${f.label}</label><input type="text" data-info="${f.k}" value="${esc(t.info[f.k]||"")}"/></div>`;
+    });
+    h+=`</div></div>`;
+  }
+
+  sec.q.forEach((q,i)=>{
+    const id=qid(sec.id,i);const val=t.answers[id];
+    h+=`<div class="card">`;
+    if(q.t==="yesno"){
+      h+=`<label class="qlabel"><span class="tag task">Task</span>${q.x}</label>
+        <div class="btns-row" data-qid="${id}" data-type="yesno">
+          <button class="choice${val==="Yes"?" sel":""}" data-val="Yes">✓ Yes</button>
+          <button class="choice${val==="No"?" sel":""}" data-val="No">✗ No</button>
+          <button class="choice clear" data-val="">Clear</button></div>`;
+    }else if(q.t==="rate"){
+      h+=`<label class="qlabel"><span class="tag rate">Rating 1–5</span>${q.x}</label>
+        <div class="rate-row" data-qid="${id}" data-type="rate">`;
+      for(let n=1;n<=5;n++)h+=`<button class="rate-btn${String(val)===String(n)?" sel":""}" data-val="${n}">${n}</button>`;
+      h+=`<button class="rate-btn choice clear" style="width:auto;padding:0 12px;font-size:12px;color:var(--muted)" data-val="">Clear</button></div>
+        <div class="scalehint">${SCALE}</div>`;
+    }else{
+      h+=`<label class="qlabel"><span class="tag open">Open</span>${q.x}</label>
+        <textarea data-qid="${id}" placeholder="Type response…">${escH(val||"")}</textarea>`;
+    }
+    h+=`</div>`;
+  });
+
+  h+=`<div class="navbtns">
+    <button class="btn ghost" id="prevBtn"${cur.section===0?' disabled style="opacity:.4"':''}>← Previous</button>
+    <button class="btn primary" id="nextBtn"${cur.section===SECTIONS.length-1?' disabled style="opacity:.4"':''}>Next →</button>
+  </div>`;
+  m.innerHTML=h;
+
+  m.querySelectorAll("textarea[data-qid]").forEach(ta=>ta.addEventListener("input",()=>setAns(ta.getAttribute("data-qid"),ta.value)));
+  m.querySelectorAll("input[data-info]").forEach(inp=>inp.addEventListener("input",()=>{t.info[inp.getAttribute("data-info")]=inp.value;scheduleSave();}));
+  m.querySelectorAll("[data-type]").forEach(group=>{
+    const id=group.getAttribute("data-qid"),type=group.getAttribute("data-type");
+    group.querySelectorAll("[data-val]").forEach(btn=>{
+      btn.addEventListener("click",()=>{
+        const v=btn.getAttribute("data-val");
+        setAns(id,v===""?undefined:(type==="rate"?Number(v):v));
+        group.querySelectorAll("[data-val]").forEach(b=>b.classList.remove("sel"));
+        if(v!=="")btn.classList.add("sel");renderRail();
+      });
+    });
+  });
+  const pb=document.getElementById("prevBtn"),nb=document.getElementById("nextBtn");
+  if(pb)pb.onclick=()=>{if(cur.section>0){cur.section--;render();window.scrollTo(0,0);}};
+  if(nb)nb.onclick=()=>{if(cur.section<SECTIONS.length-1){cur.section++;render();window.scrollTo(0,0);}};
+}
+function setAns(id,val){
+  const a=state.testers[cur.tester].answers;
+  if(val===undefined||val==="")delete a[id];else a[id]=val;
+  scheduleSave();clearTimeout(setAns._t);setAns._t=setTimeout(renderRail,400);
+}
+function render(){renderSel();renderRail();renderMain();}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function escH(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+/* ── EXPORT ── */
+function csvCell(v){const s=String(v??"");return(s.includes(",")||s.includes("\n")||s.includes('"'))?'"'+s.replace(/"/g,'""')+'"':s;}
+function buildCSV(){
+  const rows=[["Section","Question","Type",...TESTERS.map(t=>t.label)]];
+  // Tester info rows first
+  const INFO_KEYS=[
+    {k:"name",label:"Name"},{k:"age",label:"Age"},
+    {k:"nationality",label:"Nationality"},{k:"devices",label:"Device(s) tested"},
+    {k:"sessionTime",label:"Session time"},{k:"notes",label:"Session notes"},
+    {k:"profile",label:"Profile"},
+  ];
+  INFO_KEYS.forEach(f=>{
+    const row=["Tester Details",f.label,"Info"];
+    TESTERS.forEach(t=>{
+      const val = f.k==="profile"
+        ? state.testers[t.id].profile||""
+        : state.testers[t.id].info[f.k]||"";
+      row.push(val);
+    });
+    rows.push(row);
+  });
+  // Blank spacer row
+  rows.push(["","","", ...TESTERS.map(()=>"")]);
+  // Scenario + general questions
+  SECTIONS.forEach(sec=>sec.q.forEach((q,i)=>{
+    const id=qid(sec.id,i);
+    const row=[sec.title,q.x,q.t==="rate"?"Rating 1-5":q.t==="yesno"?"Task Y/N":"Open"];
+    TESTERS.forEach(t=>row.push(state.testers[t.id].answers[id]??""));
+    rows.push(row);
+  }));
+  return rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
+}
+function buildJSON(){return JSON.stringify({...state,meta:{...state.meta,exportedAt:new Date().toISOString()}},null,2);}
+function buildText(){
+  let o=`TOYOTA.AE USABILITY TESTING — SESSION DATA\nExported: ${new Date().toLocaleString()}\nScale: 1-5\n\n===== TESTER PROFILES =====\n`;
+  TESTERS.forEach(t=>{const info=state.testers[t.id].info;const x=[];if(info.name)x.push("name="+info.name);if(info.age)x.push("age="+info.age);if(info.nationality)x.push("nat="+info.nationality);if(info.devices)x.push("devices="+info.devices);if(info.sessionTime)x.push("time="+info.sessionTime);o+=t.label+": "+t.profile+(x.length?" ["+x.join("; ")+"]":"")+"\n";});
+  SECTIONS.forEach((sec,si)=>{
+    o+=`\n===== ${sec.id==="gen"?"GENERAL & OVERALL FEEDBACK":`SCENARIO ${si+1}: ${sec.title.toUpperCase()}`} =====\n`;
+    sec.q.forEach((q,i)=>{
+      const id=qid(sec.id,i);
+      o+=`\nQ${i+1} [${q.t==="rate"?"RATING 1-5":q.t==="yesno"?"TASK Y/N":"OPEN"}] ${q.x}\n`;
+      TESTERS.forEach(t=>{const v=state.testers[t.id].answers[id];if(v!==undefined&&String(v).trim()!=="")o+=`   • ${t.label}: ${v}\n`;});
+    });
+  });
+  return o+"\n===== END =====\nPaste this into Claude and ask it to compile the usability report.\n";
+}
+function dlFile(c,n,m){const b=new Blob([c],{type:m});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();}
+
+/* ── SAVE TO GOOGLE SHEETS ── */
+async function saveToSheets(){
+  const btn=document.getElementById("sheetsBtn");
+  if(!settings.scriptUrl){
+    alert("Please add your Google Apps Script URL in ⚙ Settings first.\n\nClick ⚙ Settings → follow the setup steps.");
+    document.getElementById("settingsModal").classList.add("show");
+    updateUrlStatus();
+    return;
+  }
+  btn.textContent="Saving…";btn.disabled=true;btn.classList.remove("ok","err");
+  try{
+    const params=new URLSearchParams();
+    params.append("payload",JSON.stringify({csv:buildCSV(),date:new Date().toISOString().slice(0,10)}));
+    // no-cors: works from any host (GitHub Pages, local file, etc).
+    // Apps Script receives and saves the data; we can't read the response
+    // so we always show "Sent — verify by opening your Google Sheet."
+    await fetch(settings.scriptUrl,{method:"POST",body:params,mode:"no-cors"});
+    btn.textContent="Sent ✓ — check your Sheet";btn.classList.add("ok");
+    setTimeout(()=>{btn.textContent="📊 Save to Sheets";btn.classList.remove("ok");btn.disabled=false;},4000);
+  }catch(e){
+    console.error(e);
+    btn.textContent="Failed — retry";btn.classList.add("err");btn.disabled=false;
+    alert("Could not reach your Apps Script.\n\nPlease check:\n• Your Script URL is correct in ⚙ Settings\n• The script is deployed with access: \'Anyone\'\n\nUse Download .csv as a backup.");
+    setTimeout(()=>{btn.textContent="📊 Save to Sheets";btn.classList.remove("err");},4000);
+  }
+}
+
+/* ── IMPORT ── */
+function handleImport(file){
+  const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.testers)throw new Error();state=d;TESTERS.forEach(t=>ensureTester(t.id));doSave();render();alert("Session data loaded successfully.");}catch(e){alert("Couldn't read that file. Make sure it's a .json exported from this recorder.");}};
+  r.readAsText(file);
+}
+
+/* ── WIRE UP ── */
+document.getElementById("tSel").addEventListener("change",e=>{cur.tester=e.target.value;cur.section=0;render();window.scrollTo(0,0);});
+
+document.getElementById("exportBtn").onclick=()=>{document.getElementById("exportTa").value=buildText();document.getElementById("exportModal").classList.add("show");};
+document.getElementById("closeExport").onclick=()=>document.getElementById("exportModal").classList.remove("show");
+document.getElementById("exportModal").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove("show");});
+document.getElementById("copyBtn").onclick=async()=>{
+  const ta=document.getElementById("exportTa");
+  try{await navigator.clipboard.writeText(ta.value);document.getElementById("copyBtn").textContent="Copied ✓";setTimeout(()=>document.getElementById("copyBtn").textContent="Copy to clipboard",1600);}
+  catch{ta.select();document.execCommand("copy");}
+};
+document.getElementById("dlJson").onclick=()=>dlFile(buildJSON(),`toyota-usability-${new Date().toISOString().slice(0,10)}.json`,"application/json");
+document.getElementById("dlCsv").onclick=()=>dlFile(buildCSV(),`toyota-usability-${new Date().toISOString().slice(0,10)}.csv`,"text/csv");
+
+document.getElementById("sheetsBtn").onclick=saveToSheets;
+document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
+document.getElementById("importFile").addEventListener("change",e=>{if(e.target.files[0])handleImport(e.target.files[0]);e.target.value="";});
+
+document.getElementById("settingsBtn").onclick=()=>{
+  document.getElementById("pwInput").value="";
+  document.getElementById("pwError").textContent="";
+  document.getElementById("pwModal").classList.add("show");
+  setTimeout(()=>document.getElementById("pwInput").focus(),120);
+};
+function openSettings(){
+  document.getElementById("pwModal").classList.remove("show");
+  document.getElementById("scriptUrlInput").value=settings.scriptUrl||"";
+  updateUrlStatus();document.getElementById("settingsModal").classList.add("show");
+}
+function checkPw(){
+  if(document.getElementById("pwInput").value==="030593"){
+    openSettings();
+  }else{
+    const err=document.getElementById("pwError");
+    err.textContent="Incorrect password";
+    document.getElementById("pwInput").value="";
+    document.getElementById("pwInput").focus();
+    setTimeout(()=>err.textContent="",2000);
+  }
+}
+document.getElementById("pwSubmit").onclick=checkPw;
+document.getElementById("pwCancel").onclick=()=>document.getElementById("pwModal").classList.remove("show");
+document.getElementById("pwModal").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove("show");});
+document.getElementById("pwInput").addEventListener("keydown",e=>{if(e.key==="Enter")checkPw();});
+document.getElementById("closeSettings").onclick=()=>document.getElementById("settingsModal").classList.remove("show");
+document.getElementById("settingsModal").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove("show");});
+document.getElementById("saveSettings").onclick=()=>{
+  settings.scriptUrl=document.getElementById("scriptUrlInput").value.trim();
+  persistSettings();updateUrlStatus();document.getElementById("settingsModal").classList.remove("show");
+};
+document.getElementById("toggleSetup").onclick=function(){
+  const g=document.getElementById("setupGuide");
+  const open=g.classList.toggle("open");
+  this.textContent=(open?"▼":"▶")+" How to set up Google Apps Script (one time)";
+};
+document.getElementById("copyScript").onclick=async()=>{
+  const code=document.getElementById("scriptCode").textContent;
+  try{await navigator.clipboard.writeText(code);document.getElementById("copyScript").textContent="Copied ✓";setTimeout(()=>document.getElementById("copyScript").textContent="Copy script code",1600);}
+  catch{alert("Copy failed — please select the code manually and copy it.");}
+};
+
+/* ── BOOT ── */
+loadSettings();loadState();render();
+</script>
+</body>
+</html>
